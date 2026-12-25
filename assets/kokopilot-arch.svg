@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" width="1120" height="260" role="img" aria-label="KokoPilot Architecture Diagram">
+  <defs>
+    <linearGradient id="abg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0f1d"/>
+      <stop offset="100%" stop-color="#171429"/>
+    </linearGradient>
+    <linearGradient id="arrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f5d758"/>
+      <stop offset="50%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f5d758"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="1112" height="252" rx="22" fill="url(#abg)" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.4"/>
+  <text x="32" y="38" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#fde68a" letter-spacing="1">KOKOPILOT LOCAL PIPELINE (100% ON-DEVICE · ZERO CLOUD)</text>
+
+  <!-- Card 1: Gaze & UIA -->
+  <g transform="translate(28, 60)">
+    <rect width="226" height="168" rx="16" fill="#161b33" stroke="#f5d758" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="18" y="32" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#fde68a">1. Gaze &amp; UIA Vision</text>
+    <text x="18" y="56" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• UniGaze + AetherUI</text>
+    <text x="18" y="76" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Button &amp; Toggle Priority</text>
+    <text x="18" y="96" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• UIA Label Capture</text>
+    <text x="18" y="116" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• 1-Key Click Hints</text>
+    <rect x="18" y="132" width="190" height="22" rx="11" fill="#f5d758" fill-opacity="0.14"/>
+    <text x="113" y="147" text-anchor="middle" font-family="'Segoe UI', monospace" font-size="10.5" fill="#fde68a">gaze_click.py · shortcuts.py</text>
+  </g>
+
+  <!-- Arrow 1->2 -->
+  <line x1="260" y1="144" x2="292" y2="144" stroke="url(#arrGrad)" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <!-- Card 2: Voice -->
+  <g transform="translate(300, 60)">
+    <rect width="236" height="168" rx="16" fill="#161b33" stroke="#f472b6" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="18" y="32" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#fbcfe8">2. Voice TTS &amp; STT</text>
+    <text x="18" y="56" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• irodori-cpu-worker (CPU TTS)</text>
+    <text x="18" y="76" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• winmm.dll Adaptive VAD</text>
+    <text x="18" y="96" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• irodori-cpu-say listen (Haas-ja)</text>
+    <text x="18" y="116" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#94a3b8">• External speech.cpp Oracle</text>
+    <rect x="18" y="132" width="200" height="22" rx="11" fill="#f472b6" fill-opacity="0.14"/>
+    <text x="118" y="147" text-anchor="middle" font-family="'Segoe UI', monospace" font-size="10.5" fill="#fbcfe8">voice_bridge.py</text>
+  </g>
+
+  <!-- Arrow 2->3 -->
+  <line x1="542" y1="144" x2="574" y2="144" stroke="url(#arrGrad)" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <!-- Card 3: Julietta VLM -->
+  <g transform="translate(582, 60)">
+    <rect width="238" height="168" rx="16" fill="#161b33" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="18" y="32" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#bae6fd">3. Julietta Recursive VLM</text>
+    <text x="18" y="56" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• 48×48 Patch + UTF-8 Intent</text>
+    <text x="18" y="76" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• 3-Step Weight-Shared Loop</text>
+    <text x="18" y="96" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• ~295K Params · 7.5ms CUDA</text>
+    <text x="18" y="116" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Win32 Mouse + Keyboard</text>
+    <rect x="18" y="132" width="202" height="22" rx="11" fill="#38bdf8" fill-opacity="0.14"/>
+    <text x="119" y="147" text-anchor="middle" font-family="'Segoe UI', monospace" font-size="10.5" fill="#bae6fd">julietta_vlm.py</text>
+  </g>
+
+  <!-- Arrow 3->4 -->
+  <line x1="826" y1="144" x2="858" y2="144" stroke="url(#arrGrad)" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <!-- Card 4: hakua-memory -->
+  <g transform="translate(866, 60)">
+    <rect width="226" height="168" rx="16" fill="#161b33" stroke="#c084fc" stroke-opacity="0.55" stroke-width="1.5"/>
+    <text x="18" y="32" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#e9d5ff">4. hakua-memory</text>
+    <text x="18" y="56" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Ebbinghaus Retention</text>
+    <text x="18" y="76" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Sleep-Cycle Consolidation</text>
+    <text x="18" y="96" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Contradiction Detection</text>
+    <text x="18" y="116" font-family="'Segoe UI', sans-serif" font-size="11.5" fill="#e2e8f0">• Downweight / Supersede</text>
+    <rect x="18" y="132" width="190" height="22" rx="11" fill="#c084fc" fill-opacity="0.14"/>
+    <text x="113" y="147" text-anchor="middle" font-family="'Segoe UI', monospace" font-size="10.5" fill="#e9d5ff">vlm_memory.py</text>
+  </g>
+</svg>
