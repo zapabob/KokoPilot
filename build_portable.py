@@ -11,14 +11,18 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
-STAGE = os.path.join(DIST, "TabunKoko")
-ZIP_PATH = os.path.join(DIST, "TabunKoko-win64.zip")
+STAGE = os.path.join(DIST, "KokoPilot")
+ZIP_PATH = os.path.join(DIST, "KokoPilot-win64.zip")
 
 APP_FILES = (
     "TabunKoko.vbs",
     "Start.cmd",
     "README.md",
     "assets/header.svg",
+    "assets/hakua-cat-ears.jpg",
+    "assets/kokopilot-banner.svg",
+    "assets/kokopilot-arch.svg",
+    "assets/kokopilot-divider.svg",
     "requirements.txt",
     "shortcuts.py",
     "engine.py",
@@ -86,7 +90,7 @@ SKIP_PY_LIB_DIRS = {"test", "tests", "idlelib", "ensurepip", "turtledemo", "venv
 
 def _ignore_pycache(directory, names):
     out = [n for n in names if n == "__pycache__" or n.endswith(".pyc")]
-    if os.path.basename(directory).lower() == "lib" and os.path.basename(os.path.dirname(directory)).lower() == "pythoncore-3.11-64":
+    if os.path.normcase(directory) == os.path.normcase(os.path.join(sys.base_prefix, "Lib")):
         out.extend(n for n in names if n in SKIP_PY_LIB_DIRS or n == "site-packages")
     return out
 
