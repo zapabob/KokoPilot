@@ -1,31 +1,34 @@
-"""Matte Charcoal & Warm Yellow 2026 widgets for TabunKoko (pure Tk + Pillow)."""
+"""KokoPilot × Cat-ear Hakua fancy dark-glassmorphism widgets (pure Tk + Pillow)."""
 import math
+import os
 import tkinter as tk
 import tkinter.font as tkfont
 from PIL import Image, ImageDraw, ImageTk
 
-# Matte Charcoal + Warm Electric Yellow + Emerald Live palette
-BG = "#141416"
-CARD = "#1c1c1f"
-CARD_2 = "#242428"
-BORDER = "#2d2d33"
-BORDER_HI = "#404048"
-RAISED = "#26262b"
-HOVER = "#323239"
-TEXT = "#f4f4f6"
-MUTED = "#9e9ea8"
-DIM = "#6a6a74"
+# KokoPilot × Cat-ear Hakua Midnight Indigo + Warm Gold + Sakura Pink palette
+BG = "#0e1020"
+CARD = "#161a30"
+CARD_2 = "#1e2340"
+BORDER = "#2c3154"
+BORDER_HI = "#4c4a78"
+RAISED = "#23284a"
+HOVER = "#2e345e"
+TEXT = "#f8fafc"
+MUTED = "#a8b0cc"
+DIM = "#6d7596"
 ACCENT = "#f5d758"
-ACCENT_HOVER = "#ffe373"
-ACCENT_SOFT = "#2a2513"
-ACCENT_BORDER = "#695a20"
-ACCENT_INK = "#14120a"
+ACCENT_HOVER = "#ffe67a"
+ACCENT_SOFT = "#2a2417"
+ACCENT_BORDER = "#7a6328"
+ACCENT_INK = "#14110a"
+SAKURA = "#f472b6"
+CYAN = "#38bdf8"
 LIVE = "#4ade80"
-LIVE_BG = "#12291c"
-LIVE_BORDER = "#225438"
-IDLE = "#71717a"
+LIVE_BG = "#122923"
+LIVE_BORDER = "#225e48"
+IDLE = "#7c84a6"
 WARN = "#f5d758"
-VIEWPORT_BG = "#08080a"
+VIEWPORT_BG = "#090b18"
 
 
 def ui_font(size, weight="normal", display=False, mono=False):
@@ -96,32 +99,85 @@ def sleepy_lid(t):
 
 
 def render_eyes(w, h, look=(0., 0.), awake=True, bg=VIEWPORT_BG, lid=0.):
-    """Two big eyes looking toward `look` (-1..1 on each axis); half-closed until calibrated.
+    """Cat-ear Hakua amber-gold gaze eyes looking toward `look` (-1..1 on each axis).
 
-    `lid` lowers the upper eyelids: 0 is open, 1 is shut.
+    Includes fluffy cat ears with sakura inner ears, amber irises, starlight catchlights,
+    soft sakura cheeks, and sleepy eyelids (`lid`: 0 open .. 1 shut).
     """
     ss = 3
-    img = Image.new("RGB", (w * ss, h * ss), bg)
-    r = h * ss * .30
-    cy, ry = h * ss * .43, r if awake else r * .42
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), _hex_rgba(bg, 255))
+    bd = ImageDraw.Draw(img)
+
+    # Subtle starlight sparkles in the night-sky viewport
+    for sx, sy, sr, col in (
+        (W * 0.12, H * 0.22, 3.2 * ss, "#fde68a"),
+        (W * 0.88, H * 0.20, 3.0 * ss, "#f9a8d4"),
+        (W * 0.84, H * 0.78, 2.2 * ss, "#7dd3fc"),
+        (W * 0.16, H * 0.76, 2.2 * ss, "#c084fc"),
+    ):
+        bd.polygon([
+            (sx, sy - sr), (sx + sr * 0.35, sy - sr * 0.35),
+            (sx + sr, sy), (sx + sr * 0.35, sy + sr * 0.35),
+            (sx, sy + sr), (sx - sr * 0.35, sy + sr * 0.35),
+            (sx - sr, sy), (sx - sr * 0.35, sy - sr * 0.35),
+        ], fill=_hex_rgba(col, 190))
+
+    r = H * 0.27
+    cy = H * 0.56
+    ry = r if awake else r * 0.44
     length = max(1., math.hypot(*look))
+
+    # Cute cat ears perched above each eye
     for side in (-1, 1):
-        cx = w * ss / 2 + side * r * 1.12
-        eye = Image.new("L", img.size, 0)
+        cx = W / 2 + side * r * 1.15
+        outer_ear = [
+            (cx - side * r * 0.72, cy - r * 0.78),
+            (cx + side * r * 0.18, cy - r * 1.88),
+            (cx + side * r * 0.86, cy - r * 0.62),
+        ]
+        inner_ear = [
+            (cx - side * r * 0.46, cy - r * 0.84),
+            (cx + side * r * 0.16, cy - r * 1.56),
+            (cx + side * r * 0.58, cy - r * 0.74),
+        ]
+        bd.polygon(outer_ear, fill=_hex_rgba("#f1f5f9", 240), outline=_hex_rgba(ACCENT, 220))
+        bd.polygon(inner_ear, fill=_hex_rgba(SAKURA, 185))
+
+        # Soft sakura blush cheek beneath outer corner of eye
+        bx, by = cx + side * r * 0.65, cy + r * 0.88
+        bd.ellipse((bx - r * 0.42, by - r * 0.18, bx + r * 0.42, by + r * 0.18), fill=_hex_rgba(SAKURA, 72))
+
+    # Tiny cat mouth ":3" centered below eyes
+    mx, my = W / 2, cy + r * 0.96
+    mw = r * 0.22
+    bd.arc((mx - mw * 2, my - mw, mx, my + mw), 15, 165, fill=_hex_rgba("#f9a8d4", 200), width=max(1, round(r * 0.06)))
+    bd.arc((mx, my - mw, mx + mw * 2, my + mw), 15, 165, fill=_hex_rgba("#f9a8d4", 200), width=max(1, round(r * 0.06)))
+
+    base_rgb = img.convert("RGB")
+    for side in (-1, 1):
+        cx = W / 2 + side * r * 1.15
+        eye = Image.new("L", (W, H), 0)
         ImageDraw.Draw(eye).ellipse((cx - r, cy - ry, cx + r, cy + ry), fill=255)
-        face = Image.new("RGB", img.size, "#ffffff")
+        face = Image.new("RGB", (W, H), "#fffaf5")
         d = ImageDraw.Draw(face)
-        px, py = cx + look[0] / length * r * .46, cy + look[1] / length * r * .46
-        d.ellipse((px - r * .5, py - r * .5, px + r * .5, py + r * .5), fill=ACCENT_INK)
-        hx, hy = px - r * .16, py - r * .18
-        d.ellipse((hx - r * .13, hy - r * .13, hx + r * .13, hy + r * .13), fill="#ffffff")
+        px, py = cx + look[0] / length * r * 0.42, cy + look[1] / length * r * 0.42
+        # Warm amber-gold iris ring + deep pupil
+        d.ellipse((px - r * 0.58, py - r * 0.58, px + r * 0.58, py + r * 0.58), fill="#f59e0b")
+        d.ellipse((px - r * 0.46, py - r * 0.46, px + r * 0.46, py + r * 0.46), fill="#fde047")
+        d.ellipse((px - r * 0.30, py - r * 0.30, px + r * 0.30, py + r * 0.30), fill="#1b142c")
+        # Twin anime catchlights
+        hx, hy = px - r * 0.18, py - r * 0.20
+        d.ellipse((hx - r * 0.15, hy - r * 0.15, hx + r * 0.15, hy + r * 0.15), fill="#ffffff")
+        hx2, hy2 = px + r * 0.16, py + r * 0.18
+        d.ellipse((hx2 - r * 0.07, hy2 - r * 0.07, hx2 + r * 0.07, hy2 + r * 0.07), fill="#fef3c7")
         if lid > 0.:
             edge = cy - ry + 2 * ry * min(1., lid)
-            d.rectangle((cx - r, cy - ry, cx + r, edge), fill="#3a3315")
-            d.line((cx - r, edge, cx + r, edge), fill=ACCENT, width=round(r * .08))
-        img.paste(face, (0, 0), eye)
-        ImageDraw.Draw(img).ellipse((cx - r, cy - ry, cx + r, cy + ry), outline=ACCENT, width=round(r * .08))
-    return img.resize((w, h), Image.LANCZOS)
+            d.rectangle((cx - r, cy - ry, cx + r, edge), fill="#262040")
+            d.line((cx - r, edge, cx + r, edge), fill=ACCENT, width=max(1, round(r * 0.08)))
+        base_rgb.paste(face, (0, 0), eye)
+        ImageDraw.Draw(base_rgb).ellipse((cx - r, cy - ry, cx + r, cy + ry), outline=ACCENT, width=max(1, round(r * 0.08)))
+    return base_rgb.resize((w, h), Image.LANCZOS)
 
 
 class Card(tk.Frame):
@@ -545,23 +601,60 @@ class LiveDot(tk.Canvas):
 
 
 def make_app_icon(size=64):
-    """Iconic TabunKoko double-eye mark in warm yellow on matte dark charcoal."""
+    """KokoPilot cat-ear Hakua emblem: silver-white cat ears + amber-gold eyes on midnight indigo."""
     ss = 3
     S = size * ss
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     pad = round(2 * ss)
-    d.rounded_rectangle([pad, pad, S - 1 - pad, S - 1 - pad], radius=round(16 * ss),
-                        fill=_hex_rgba("#161618"), outline=_hex_rgba("#303036"), width=round(2 * ss))
-    cy = S // 2
-    rx = round(11 * ss)
-    ry = round(13 * ss)
+    d.rounded_rectangle([pad, pad + round(6 * ss), S - 1 - pad, S - 1 - pad], radius=round(16 * ss),
+                        fill=_hex_rgba("#12152a"), outline=_hex_rgba(ACCENT, 200), width=round(2 * ss))
+    # Fluffy cat ears on top of the badge
+    d.polygon([(round(S * 0.14), round(S * 0.28)), (round(S * 0.22), round(S * 0.04)), (round(S * 0.42), round(S * 0.20))],
+              fill=_hex_rgba("#f8fafc"), outline=_hex_rgba(ACCENT, 230))
+    d.polygon([(round(S * 0.19), round(S * 0.24)), (round(S * 0.24), round(S * 0.10)), (round(S * 0.36), round(S * 0.20))],
+              fill=_hex_rgba(SAKURA, 210))
+    d.polygon([(round(S * 0.86), round(S * 0.28)), (round(S * 0.78), round(S * 0.04)), (round(S * 0.58), round(S * 0.20))],
+              fill=_hex_rgba("#f8fafc"), outline=_hex_rgba(ACCENT, 230))
+    d.polygon([(round(S * 0.81), round(S * 0.24)), (round(S * 0.76), round(S * 0.10)), (round(S * 0.64), round(S * 0.20))],
+              fill=_hex_rgba(SAKURA, 210))
+    cy = round(S * 0.58)
+    rx = round(10.5 * ss)
+    ry = round(12 * ss)
     for cx in (round(S * 0.34), round(S * 0.66)):
         d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=_hex_rgba(ACCENT, 255))
-        px = cx + round(3 * ss)
-        pr = round(5.2 * ss)
-        d.ellipse([px - pr, cy - pr, px + pr, cy + pr], fill=_hex_rgba("#141416", 255))
+        px = cx + round(2.5 * ss)
+        pr = round(5.0 * ss)
+        d.ellipse([px - pr, cy - pr, px + pr, cy + pr], fill=_hex_rgba("#1b142c", 255))
         hr = round(1.8 * ss)
         d.ellipse([px - hr - round(1.5 * ss), cy - hr - round(2 * ss),
-                   px + hr - round(1.5 * ss), cy + hr - round(2 * ss)], fill=(255, 255, 255, 220))
+                   px + hr - round(1.5 * ss), cy + hr - round(2 * ss)], fill=(255, 255, 255, 235))
     return ImageTk.PhotoImage(img.resize((size, size), Image.LANCZOS))
+
+
+def make_hakua_avatar(size=38, bg=BG):
+    """Circular Cat-ear Hakua portrait badge cropped from assets/hakua-cat-ears.jpg."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "hakua-cat-ears.jpg")
+    if not os.path.isfile(path):
+        return None
+    try:
+        src = Image.open(path).convert("RGBA")
+        sw, sh = src.size
+        # Focus on Hakua's face & cat ears (center-left of the 16:9 showcase)
+        side = min(sw, sh)
+        left = max(0, int((sw - side) * 0.28))
+        top = 0
+        cropped = src.crop((left, top, left + side, top + side))
+        ss = 3
+        S = size * ss
+        cropped = cropped.resize((S, S), Image.LANCZOS)
+        mask = Image.new("L", (S, S), 0)
+        pad = round(2 * ss)
+        ImageDraw.Draw(mask).ellipse([pad, pad, S - 1 - pad, S - 1 - pad], fill=255)
+        canvas = Image.new("RGBA", (S, S), _hex_rgba(bg, 255))
+        canvas.paste(cropped, (0, 0), mask)
+        d = ImageDraw.Draw(canvas)
+        d.ellipse([pad, pad, S - 1 - pad, S - 1 - pad], outline=_hex_rgba(ACCENT, 240), width=round(2.2 * ss))
+        return ImageTk.PhotoImage(canvas.convert("RGB").resize((size, size), Image.LANCZOS))
+    except Exception:
+        return None

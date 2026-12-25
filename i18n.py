@@ -32,7 +32,7 @@ def resolve_lang(setting="auto"):
 
 STRINGS = {
     "en": {
-        "settings_title": "TabunKoko — Settings",
+        "settings_title": "KokoPilot — Settings",
         "preparing": "Preparing…",
         "init_camera": "Initializing camera & models…",
         "no_face": "Can't see your face",
@@ -182,7 +182,7 @@ STRINGS = {
         "msg_vlm_off": "Julietta VLM recursive learning off",
     },
     "ja": {
-        "settings_title": "TabunKoko — 設定",
+        "settings_title": "KokoPilot — 設定",
         "preparing": "準備中…",
         "init_camera": "カメラとモデルを準備中…",
         "no_face": "顔が見えません",

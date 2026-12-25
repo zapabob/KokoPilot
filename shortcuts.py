@@ -27,9 +27,9 @@ from screens import ScreenGaze, screen_at
 from switcher import click_at, desktop_bounds
 from typing_guard import TypingGuard
 from ui_widgets import (ACCENT, BG, BORDER, BORDER_HI, CARD, CARD_2, DIM, IDLE,
-                        LIVE, MUTED, TEXT, VIEWPORT_BG, WARN, Card, LiveDot,
+                        LIVE, MUTED, SAKURA, TEXT, VIEWPORT_BG, WARN, Card, LiveDot,
                         PillButton, ToggleSwitch, WarmSlider, dpi_scale,
-                        make_app_icon, ui_font, render_eyes, sleepy_lid)
+                        make_app_icon, make_hakua_avatar, ui_font, render_eyes, sleepy_lid)
 
 
 def finger_pose(points, image_points=None):
@@ -1227,7 +1227,7 @@ def configure_camera(cap, cv2_mod, clock=time.monotonic, log=None, pref="auto"):
 class Panel(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("TabunKoko")
+        self.title("KokoPilot · 猫耳はくあ")
         self.configure(bg=BG)
         self.resizable(False, False)
         try:
@@ -1334,15 +1334,26 @@ class Panel(tk.Tk):
         body = tk.Frame(self, bg=BG, padx=16, pady=14)
         body.pack(fill="both", expand=True)
 
-        # Header: glowing live dot + status text on left, gear button on right
+        # Header: Cat-ear Hakua avatar + glowing live dot + status on left, gesture & gear buttons on right
         header = tk.Frame(body, bg=BG)
         header.pack(fill="x", pady=(0, 12))
         st_left = tk.Frame(header, bg=BG)
         st_left.pack(side="left")
-        self.live_dot = LiveDot(st_left, color=WARN, bg=BG)
+        self._hakua_avatar = make_hakua_avatar(round(36 * dpi_scale(self)), bg=BG)
+        if self._hakua_avatar is not None:
+            tk.Label(st_left, image=self._hakua_avatar, bg=BG, bd=0).pack(side="left", padx=(0, 8))
+        st_col = tk.Frame(st_left, bg=BG)
+        st_col.pack(side="left")
+        brand_row = tk.Frame(st_col, bg=BG)
+        brand_row.pack(anchor="w")
+        tk.Label(brand_row, text="KokoPilot", font=ui_font(11, "bold", display=True), bg=BG, fg=ACCENT).pack(side="left")
+        tk.Label(brand_row, text=" · はくあ", font=ui_font(9, "bold"), bg=BG, fg=SAKURA).pack(side="left")
+        status_row = tk.Frame(st_col, bg=BG)
+        status_row.pack(anchor="w")
+        self.live_dot = LiveDot(status_row, color=WARN, bg=BG)
         self.live_dot.pack(side="left", pady=(2, 0))
-        self.state_label = tk.Label(st_left, text=self.t("preparing"), font=ui_font(12, "bold"), bg=BG, fg=TEXT)
-        self.state_label.pack(side="left", padx=(8, 0))
+        self.state_label = tk.Label(status_row, text=self.t("preparing"), font=ui_font(10, "bold"), bg=BG, fg=TEXT)
+        self.state_label.pack(side="left", padx=(6, 0))
         self.settings_btn = PillButton(header, "", self.toggle_settings, variant="secondary",
                                        bg=BG, radius=8, icon="gear")
         self.settings_btn.pack(side="right")
@@ -1387,8 +1398,8 @@ class Panel(tk.Tk):
         s = dpi_scale(self)
         _lbl = self._lbl
         gw, gh = round(370 * s), round(150 * s)
-        self.gaze_viz = tk.Canvas(body, width=gw, height=gh, bg="#0d0d10",
-                                  highlightthickness=1, highlightbackground=BORDER, bd=0)
+        self.gaze_viz = tk.Canvas(body, width=gw, height=gh, bg=VIEWPORT_BG,
+                                  highlightthickness=1, highlightbackground=BORDER_HI, bd=0)
         self.gaze_viz.pack(fill="x")
         self._gaze_viz_size = (gw, gh)
         self._gaze_viz_state = None
