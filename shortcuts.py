@@ -1192,12 +1192,14 @@ def configure_camera(cap, cv2_mod, clock=time.monotonic, log=None, pref="auto"):
             if log:
                 log(ev="cam_probe", req=[req_w, req_h, req_fps], rep_w=round(rep_w), skip="width")
             continue
-        for _ in range(3):
-            cap.read()
+        t_warm = clock()
+        cap.read()
+        if clock() - t_warm > 0.45:
+            continue
         t0 = clock()
         ok_count = 0
         last_shape = None
-        for _ in range(6):
+        for _ in range(4):
             ok, frm = cap.read()
             if ok and frm is not None:
                 ok_count += 1
@@ -1208,7 +1210,7 @@ def configure_camera(cap, cv2_mod, clock=time.monotonic, log=None, pref="auto"):
         fps = round(1.0 / max(dt, 1e-3)) if ok_count else 0
         if log:
             log(ev="cam_probe", req=[req_w, req_h, req_fps], got=[got_w, got_h, fps], dt_ms=round(dt * 1000))
-        if ok_count >= 4 and dt <= .070 and got_w >= min_w:
+        if ok_count >= 3 and dt <= .070 and got_w >= min_w:
             chosen = (got_w, got_h, fps)
             break
     if chosen is None:
@@ -2432,18 +2434,13 @@ class Panel(tk.Tk):
             cap = cv2.VideoCapture(0, cv2.CAP_MSMF)
             backend = "MSMF"
         cam_w, cam_h, cam_fps = configure_camera(cap, cv2, log=self.diag.log, pref=pref)
-        if backend == "DSHOW" and pref != "480p" and cam_w < 1000:
+        if backend == "DSHOW" and cam_w < 320:
             cap.release()
             cap_msmf = cv2.VideoCapture(0, cv2.CAP_MSMF)
             if cap_msmf.isOpened():
                 mw, mh, mfps = configure_camera(cap_msmf, cv2, log=self.diag.log, pref=pref)
-                if mw >= cam_w:
-                    cap, backend = cap_msmf, "MSMF"
-                    cam_w, cam_h, cam_fps = mw, mh, mfps
-                else:
-                    cap_msmf.release()
-                    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
-                    cam_w, cam_h, cam_fps = configure_camera(cap, cv2, log=self.diag.log, pref=pref)
+                cap, backend = cap_msmf, "MSMF"
+                cam_w, cam_h, cam_fps = mw, mh, mfps
             else:
                 cap_msmf.release()
                 cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
